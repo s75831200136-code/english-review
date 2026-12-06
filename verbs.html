@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>動詞三態練習</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1f2933; --muted:#6b7280; --line:#e5e1d8;
+  --brand:#1a3a5c; --brand-ink:#ffffff; --accent:#c9a227;
+  --ok:#1f8a4c; --ok-bg:#e6f4ec; --bad:#c53030; --bad-bg:#fdecec;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181d; --card:#1d232a; --ink:#e8eaed; --muted:#9aa3ad; --line:#2c343d;
+    --brand:#4a7fb5; --brand-ink:#ffffff; --accent:#d9b43c;
+    --ok:#4cc483; --ok-bg:#16301f; --bad:#f07070; --bad-bg:#3a1c1c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181d; --card:#1d232a; --ink:#e8eaed; --muted:#9aa3ad; --line:#2c343d;
+  --brand:#4a7fb5; --brand-ink:#ffffff; --accent:#d9b43c;
+  --ok:#4cc483; --ok-bg:#16301f; --bad:#f07070; --bad-bg:#3a1c1c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;margin-bottom:16px}
+header h1{margin:0;font-size:26px;color:var(--brand)}
+header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.progress{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.base-label{font-size:13px;color:var(--muted);letter-spacing:.05em}
+.base{font-size:42px;font-weight:700;color:var(--brand);margin:2px 0 0;word-break:break-word}
+.zh{color:var(--muted);font-size:16px;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.field label small{font-weight:400;color:var(--muted)}
+.field input{width:100%;font-size:22px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit}
+.field input:focus{outline:none;border-color:var(--brand)}
+.field.ok input{border-color:var(--ok);background:var(--ok-bg)}
+.field.bad input{border-color:var(--bad);background:var(--bad-bg)}
+.fb{font-size:15px;margin-top:6px;min-height:0}
+.field.ok .fb{color:var(--ok)}
+.field.bad .fb{color:var(--bad)}
+.tip{background:var(--bg);border-left:4px solid var(--accent);padding:8px 12px;border-radius:8px;font-size:14px;color:var(--muted);margin-top:4px}
+.btn{display:block;width:100%;font-size:19px;font-weight:700;padding:14px;border:0;border-radius:12px;background:var(--brand);color:var(--brand-ink);cursor:pointer;font-family:inherit;margin-top:8px}
+.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.btn:active{transform:scale(.99)}
+.hidden{display:none}
+.score{text-align:center;margin-bottom:12px}
+.score .big{font-size:56px;font-weight:800;color:var(--brand);line-height:1.1}
+.score .msg{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:700;font-size:13px}
+td .wrong{color:var(--bad);text-decoration:line-through;font-size:13px;display:block}
+td .right{color:var(--ok);font-weight:700}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>動詞三態練習</h1>
+    <p>看原形動詞，寫出「過去式」和「過去分詞」　每次 20 題</p>
+  </header>
+
+  <section id="quiz" class="card">
+    <div class="progress"><span id="qnum">第 1 / 20 題</span><span id="qscore">答對 0</span></div>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="base-label">原形 base form</div>
+    <div class="base" id="base">—</div>
+    <div class="zh" id="zh"></div>
+
+    <div class="field" id="f1">
+      <label for="in1">過去式 <small>past simple</small></label>
+      <input id="in1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      <div class="fb" id="fb1"></div>
+    </div>
+    <div class="field" id="f2">
+      <label for="in2">過去分詞 <small>past participle</small></label>
+      <input id="in2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <div class="fb" id="fb2"></div>
+    </div>
+    <div class="tip hidden" id="tip"></div>
+
+    <button class="btn" id="go">檢查答案</button>
+  </section>
+
+  <section id="result" class="card hidden">
+    <div class="score">
+      <div class="big" id="final">0 / 20</div>
+      <div class="msg" id="finalmsg"></div>
+    </div>
+    <div id="wrongwrap">
+      <strong>要再記熟的動詞</strong>
+      <table>
+        <thead><tr><th>原形</th><th>過去式</th><th>過去分詞</th></tr></thead>
+        <tbody id="wronglist"></tbody>
+      </table>
+    </div>
+    <button class="btn" id="again">再來 20 題（新題目）</button>
+    <button class="btn ghost" id="redo">只練剛剛錯的</button>
+  </section>
+
+  <p class="note">題庫共 96 個不規則動詞，會優先出還沒練過的字，練完一輪才會重複。</p>
+</div>
+
+<script>
+// [原形, 過去式(可多個), 過去分詞(可多個), 中文, 提示]
+const VERBS = [
+ ["be",["was/were","was","were"],["been"],"是","主詞是 I / he / she / it 用 was；you / we / they 用 were。"],
+ ["beat",["beat"],["beaten"],"打、打敗"],
+ ["become",["became"],["become"],"變成","過去分詞和原形一樣。"],
+ ["begin",["began"],["begun"],"開始","i → a → u"],
+ ["bend",["bent"],["bent"],"彎曲"],
+ ["bite",["bit"],["bitten"],"咬"],
+ ["blow",["blew"],["blown"],"吹"],
+ ["break",["broke"],["broken"],"打破"],
+ ["bring",["brought"],["brought"],"帶來"],
+ ["build",["built"],["built"],"建造"],
+ ["burn",["burnt","burned"],["burnt","burned"],"燃燒","burnt 和 burned 都對。"],
+ ["buy",["bought"],["bought"],"買"],
+ ["catch",["caught"],["caught"],"抓住、接住"],
+ ["choose",["chose"],["chosen"],"選擇"],
+ ["come",["came"],["come"],"來","過去分詞和原形一樣。"],
+ ["cost",["cost"],["cost"],"花費（錢）","三態都一樣。"],
+ ["cut",["cut"],["cut"],"切、剪","三態都一樣。"],
+ ["dig",["dug"],["dug"],"挖"],
+ ["do",["did"],["done"],"做"],
+ ["draw",["drew"],["drawn"],"畫"],
+ ["dream",["dreamt","dreamed"],["dreamt","dreamed"],"做夢","dreamt 和 dreamed 都對。"],
+ ["drink",["drank"],["drunk"],"喝","i → a → u"],
+ ["drive",["drove"],["driven"],"開車"],
+ ["eat",["ate"],["eaten"],"吃"],
+ ["fall",["fell"],["fallen"],"掉落、跌倒"],
+ ["feed",["fed"],["fed"],"餵"],
+ ["feel",["felt"],["felt"],"感覺"],
+ ["fight",["fought"],["fought"],"打架、戰鬥"],
+ ["find",["found"],["found"],"找到"],
+ ["flee",["fled"],["fled"],"逃走"],
+ ["fly",["flew"],["flown"],"飛"],
+ ["forget",["forgot"],["forgotten"],"忘記"],
+ ["forgive",["forgave"],["forgiven"],"原諒"],
+ ["freeze",["froze"],["frozen"],"結冰"],
+ ["get",["got"],["gotten"],"得到"],
+ ["give",["gave"],["given"],"給"],
+ ["go",["went"],["gone"],"去"],
+ ["grow",["grew"],["grown"],"長大、種植"],
+ ["hang",["hung"],["hung"],"掛"],
+ ["have",["had"],["had"],"有"],
+ ["hear",["heard"],["heard"],"聽到"],
+ ["hide",["hid"],["hidden"],"躲藏"],
+ ["hit",["hit"],["hit"],"打、擊中","三態都一樣。"],
+ ["hold",["held"],["held"],"拿著、握住"],
+ ["hurt",["hurt"],["hurt"],"受傷、弄痛","三態都一樣。"],
+ ["keep",["kept"],["kept"],"保持、保留"],
+ ["know",["knew"],["known"],"知道"],
+ ["lay",["laid"],["laid"],"放置、下蛋"],
+ ["lead",["led"],["led"],"帶領"],
+ ["learn",["learnt","learned"],["learnt","learned"],"學習","learnt 和 learned 都對。"],
+ ["leave",["left"],["left"],"離開"],
+ ["lend",["lent"],["lent"],"借出"],
+ ["let",["let"],["let"],"讓","三態都一樣。"],
+ ["lie (position)",["lay"],["lain"],"躺","這個 lie 是「躺」，不是說謊。"],
+ ["lie (not telling the truth)",["lied"],["lied"],"說謊","這個 lie 是「說謊」，直接加 d。"],
+ ["lose",["lost"],["lost"],"遺失、輸"],
+ ["make",["made"],["made"],"製作"],
+ ["mean",["meant"],["meant"],"意思是"],
+ ["meet",["met"],["met"],"遇見"],
+ ["pay",["paid"],["paid"],"付錢"],
+ ["put",["put"],["put"],"放","三態都一樣。"],
+ ["read",["read"],["read"],"讀","拼法都一樣，但過去式和過去分詞唸成 red。"],
+ ["ride",["rode"],["ridden"],"騎"],
+ ["ring",["rang"],["rung"],"（鈴）響","i → a → u"],
+ ["rise",["rose"],["risen"],"上升"],
+ ["run",["ran"],["run"],"跑","過去分詞和原形一樣。"],
+ ["say",["said"],["said"],"說"],
+ ["see",["saw"],["seen"],"看見"],
+ ["sell",["sold"],["sold"],"賣"],
+ ["send",["sent"],["sent"],"寄、送"],
+ ["set",["set"],["set"],"放置、設定","三態都一樣。"],
+ ["shake",["shook"],["shaken"],"搖動"],
+ ["shine",["shone"],["shone"],"照耀、發光"],
+ ["shoot",["shot"],["shot"],"射擊"],
+ ["show",["showed"],["shown","showed"],"展示、給…看","過去分詞 shown 和 showed 都對。"],
+ ["sing",["sang"],["sung"],"唱歌","i → a → u"],
+ ["sink",["sank"],["sunk"],"下沉","i → a → u"],
+ ["sit",["sat"],["sat"],"坐"],
+ ["sleep",["slept"],["slept"],"睡覺"],
+ ["smell",["smelt","smelled"],["smelt","smelled"],"聞","smelt 和 smelled 都對。"],
+ ["speak",["spoke"],["spoken"],"說話"],
+ ["spend",["spent"],["spent"],"花費（時間、錢）"],
+ ["stand",["stood"],["stood"],"站"],
+ ["steal",["stole"],["stolen"],"偷"],
+ ["sweep",["swept"],["swept"],"掃"],
+ ["swim",["swam"],["swum"],"游泳","i → a → u"],
+ ["take",["took"],["taken"],"拿、帶走"],
+ ["teach",["taught"],["taught"],"教"],
+ ["tear",["tore"],["torn"],"撕破"],
+ ["tell",["told"],["told"],"告訴"],
+ ["think",["thought"],["thought"],"想"],
+ ["throw",["threw"],["thrown"],"丟、扔"],
+ ["wake",["woke"],["woken"],"醒來"],
+ ["wear",["wore"],["worn"],"穿、戴"],
+ ["win",["won"],["won"],"贏"],
+ ["write",["wrote"],["written"],"寫"]
+];
+
+const N = 20, KEY = "verb3_seen_v1";
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().replace(/[’']/g,"").replace(/\s+/g,"").replace(/[.。]/g,"");
+const show = arr => arr.filter(a => a !== "was" && a !== "were").join(" / ") || arr[0];
+
+function loadSeen(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+function saveSeen(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+// 優先出沒練過的；不夠 20 個就開新一輪
+function pickSet(){
+  let seen = loadSeen().filter(i => i < VERBS.length);
+  let unseen = shuffle(VERBS.map((_,i)=>i).filter(i => !seen.includes(i)));
+  let pick = unseen.slice(0, N);
+  if (pick.length < N){
+    const rest = shuffle(VERBS.map((_,i)=>i).filter(i => !pick.includes(i))).slice(0, N - pick.length);
+    pick = pick.concat(rest);
+    seen = pick.slice();           // 新一輪：這 20 個都算已練過，下一次不會馬上重複
+  } else {
+    seen = seen.concat(pick);
+  }
+  saveSeen(seen);
+  return shuffle(pick);
+}
+
+let set = [], idx = 0, right = 0, wrong = [], checked = false;
+
+function start(list){
+  set = list; idx = 0; right = 0; wrong = [];
+  $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  render();
+}
+
+function render(){
+  const v = VERBS[set[idx]];
+  checked = false;
+  $("qnum").textContent = `第 ${idx+1} / ${set.length} 題`;
+  $("qscore").textContent = `答對 ${right}`;
+  $("barfill").style.width = (idx / set.length * 100) + "%";
+  $("base").textContent = v[0];
+  $("zh").textContent = v[3];
+  for (const k of [1,2]){
+    $("f"+k).className = "field";
+    $("in"+k).value = ""; $("in"+k).disabled = false;
+    $("fb"+k).textContent = "";
+  }
+  $("tip").classList.add("hidden");
+  $("go").textContent = "檢查答案";
+  $("in1").focus();
+}
+
+function grade(input, answers){
+  const n = norm(input);
+  return n !== "" && answers.some(a => norm(a) === n);
+}
+
+function check(){
+  const v = VERBS[set[idx]];
+  const a1 = $("in1").value, a2 = $("in2").value;
+  const ok1 = grade(a1, v[1]) || (v[0]==="be" && ["was/were","were/was"].includes(norm(a1)));
+  const ok2 = grade(a2, v[2]);
+  [[1,ok1,v[1]],[2,ok2,v[2]]].forEach(([k,ok,ans])=>{
+    $("f"+k).className = "field " + (ok ? "ok" : "bad");
+    $("fb"+k).textContent = ok ? "✔ 正確！" : `✘ 正確答案：${show(ans)}`;
+    $("in"+k).disabled = true;
+  });
+  if (v[4]){ $("tip").textContent = "💡 " + v[4]; $("tip").classList.remove("hidden"); }
+  if (ok1 && ok2) right++; else wrong.push({i:set[idx], a1, a2, ok1, ok2});
+  $("qscore").textContent = `答對 ${right}`;
+  checked = true;
+  $("go").textContent = idx === set.length-1 ? "看成績" : "下一題 →";
+  $("go").focus();
+}
+
+function next(){
+  idx++;
+  if (idx >= set.length) return finish();
+  render();
+}
+
+function finish(){
+  $("barfill").style.width = "100%";
+  $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+  $("final").textContent = `${right} / ${set.length}`;
+  const r = right / set.length;
+  $("finalmsg").textContent = r === 1 ? "全對，太厲害了！🎉" : r >= .8 ? "很棒！把下面幾個再記一下 💪" : r >= .5 ? "不錯喔，錯的再練一次會更熟 🙂" : "沒關係，多練幾次就會記住 📚";
+  const tb = $("wronglist"); tb.innerHTML = "";
+  wrong.forEach(w=>{
+    const v = VERBS[w.i];
+    const cell = (ok, typed, ans) => ok ? `<span class="right">${show(ans)}</span>`
+      : `<span class="wrong">${typed ? escapeHtml(typed) : "（空白）"}</span><span class="right">${show(ans)}</span>`;
+    tb.insertAdjacentHTML("beforeend",
+      `<tr><td><strong>${v[0]}</strong><br><small>${v[3]}</small></td><td>${cell(w.ok1,w.a1,v[1])}</td><td>${cell(w.ok2,w.a2,v[2])}</td></tr>`);
+  });
+  $("wrongwrap").classList.toggle("hidden", wrong.length === 0);
+  $("redo").classList.toggle("hidden", wrong.length === 0);
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+$("go").addEventListener("click", ()=> checked ? next() : check());
+$("in1").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("in2").focus(); }});
+$("in2").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); }});
+$("again").addEventListener("click", ()=> start(pickSet()));
+$("redo").addEventListener("click", ()=> start(shuffle(wrong.map(w=>w.i))));
+
+start(pickSet());
+</script>
+</body>
+</html>
