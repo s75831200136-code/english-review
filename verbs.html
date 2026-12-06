@@ -60,19 +60,52 @@ th{color:var(--muted);font-weight:700;font-size:13px}
 td .wrong{color:var(--bad);text-decoration:line-through;font-size:13px;display:block}
 td .right{color:var(--ok);font-weight:700}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+.hint{font-size:14px;color:var(--muted);margin:4px 0 14px}
+.range{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.range label{flex:1 1 140px;font-size:16px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.range input{width:72px;font-size:22px;padding:8px;text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit}
+.range input:focus{outline:none;border-color:var(--brand)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.presets button{font-size:15px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-family:inherit}
+.presets button.on{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.preview{font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.preview b{color:var(--brand)}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.num{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>動詞三態練習</h1>
-    <p>看原形動詞，寫出「過去式」和「過去分詞」　每次 20 題</p>
+    <p>看原形動詞，寫出「過去式」和「過去分詞」</p>
   </header>
 
-  <section id="quiz" class="card">
+  <section id="setup" class="card">
+    <strong>選擇要考的範圍</strong>
+    <p class="hint">編號跟動詞表一樣（1 be ～ 96 write）。會從範圍內隨機抽一半的字來考。</p>
+    <div class="range">
+      <label>從第 <input id="from" type="number" inputmode="numeric" min="1" max="96" value="1"> 個</label>
+      <label>到第 <input id="to" type="number" inputmode="numeric" min="1" max="96" value="96"> 個</label>
+    </div>
+    <div class="presets">
+      <button type="button" data-r="1-25">1–25</button>
+      <button type="button" data-r="1-50">1–50</button>
+      <button type="button" data-r="1-75">1–75</button>
+      <button type="button" data-r="1-96">全部</button>
+      <button type="button" data-r="26-50">26–50</button>
+      <button type="button" data-r="51-75">51–75</button>
+      <button type="button" data-r="76-96">76–96</button>
+    </div>
+    <div class="preview" id="preview"></div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="startbtn">開始練習</button>
+  </section>
+
+  <section id="quiz" class="card hidden">
     <div class="progress"><span id="qnum">第 1 / 20 題</span><span id="qscore">答對 0</span></div>
     <div class="bar"><i id="barfill"></i></div>
-    <div class="base-label">原形 base form</div>
+    <div class="base-label" id="baselabel">原形 base form</div>
     <div class="base" id="base">—</div>
     <div class="zh" id="zh"></div>
 
@@ -103,11 +136,12 @@ td .right{color:var(--ok);font-weight:700}
         <tbody id="wronglist"></tbody>
       </table>
     </div>
-    <button class="btn" id="again">再來 20 題（新題目）</button>
+    <button class="btn" id="again">同範圍再來一次（新題目）</button>
     <button class="btn ghost" id="redo">只練剛剛錯的</button>
+    <button class="btn ghost" id="change">換範圍</button>
   </section>
 
-  <p class="note">題庫共 96 個不規則動詞，會優先出還沒練過的字，練完一輪才會重複。</p>
+  <p class="note">題庫共 96 個不規則動詞。同一個範圍會優先出還沒練過的字，範圍內都練過才會重複。</p>
 </div>
 
 <script>
@@ -211,7 +245,9 @@ const VERBS = [
  ["write",["wrote"],["written"],"寫"]
 ];
 
-const N = 20, KEY = "verb3_seen_v1";
+const KEY = "verb3_seen_v1", RKEY = "verb3_range_v1";
+let rFrom = 1, rTo = VERBS.length, lastSet = [];
+try { lastSet = JSON.parse(localStorage.getItem(KEY + "_last")) || []; } catch(e){}
 const $ = id => document.getElementById(id);
 const norm = s => s.toLowerCase().replace(/[’']/g,"").replace(/\s+/g,"").replace(/[.。]/g,"");
 const show = arr => arr.filter(a => a !== "was" && a !== "were").join(" / ") || arr[0];
@@ -220,27 +256,61 @@ function loadSeen(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; }
 function saveSeen(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
-// 優先出沒練過的；不夠 20 個就開新一輪
+const countFor = (f,t) => Math.ceil((t - f + 1) / 2);   // 範圍的一半（奇數無條件進位）
+
+// 在範圍內抽一半；優先出沒練過的，範圍內都練過才開新一輪
 function pickSet(){
+  const pool = []; for (let i = rFrom-1; i <= rTo-1; i++) pool.push(i);
+  const n = countFor(rFrom, rTo);
   let seen = loadSeen().filter(i => i < VERBS.length);
-  let unseen = shuffle(VERBS.map((_,i)=>i).filter(i => !seen.includes(i)));
-  let pick = unseen.slice(0, N);
-  if (pick.length < N){
-    const rest = shuffle(VERBS.map((_,i)=>i).filter(i => !pick.includes(i))).slice(0, N - pick.length);
+  const unseen = shuffle(pool.filter(i => !seen.includes(i)));
+  let pick = unseen.slice(0, n);
+  if (pick.length < n){
+    // 補題時，上一次剛考過的字排最後，盡量不要連續兩次出現
+    const cand = shuffle(pool.filter(i => !pick.includes(i)));
+    const rest = cand.filter(i => !lastSet.includes(i)).concat(cand.filter(i => lastSet.includes(i))).slice(0, n - pick.length);
     pick = pick.concat(rest);
-    seen = pick.slice();           // 新一輪：這 20 個都算已練過，下一次不會馬上重複
+    // 範圍內開新一輪：清掉這個範圍的紀錄，只留這次抽到的，避免下一次馬上重複
+    seen = seen.filter(i => !pool.includes(i)).concat(pick);
   } else {
     seen = seen.concat(pick);
   }
   saveSeen(seen);
+  lastSet = pick.slice();
+  try { localStorage.setItem(KEY + "_last", JSON.stringify(lastSet)); } catch(e){}
   return shuffle(pick);
 }
+
+function readRange(){
+  const f = parseInt($("from").value, 10), t = parseInt($("to").value, 10), max = VERBS.length;
+  if (!(f >= 1 && f <= max) || !(t >= 1 && t <= max)) return {err:`請輸入 1 到 ${max} 之間的數字`};
+  if (f > t) return {err:"「從」的數字要比「到」小"};
+  return {f, t};
+}
+
+function updatePreview(){
+  const r = readRange();
+  document.querySelectorAll(".presets button").forEach(b => b.classList.toggle("on", !r.err && b.dataset.r === `${r.f}-${r.t}`));
+  if (r.err){ $("err").textContent = r.err; $("preview").textContent = ""; $("startbtn").disabled = true; return; }
+  $("err").textContent = ""; $("startbtn").disabled = false;
+  const total = r.t - r.f + 1;
+  $("preview").innerHTML = `第 ${r.f} 個 <b>${VERBS[r.f-1][0].replace(/ \(.*\)/,"")}</b> ～ 第 ${r.t} 個 <b>${VERBS[r.t-1][0].replace(/ \(.*\)/,"")}</b>，共 ${total} 個字<br>這次要考 <b>${countFor(r.f, r.t)} 題</b>`;
+}
+
+function showSetup(){
+  $("quiz").classList.add("hidden"); $("result").classList.add("hidden"); $("setup").classList.remove("hidden");
+  updatePreview();
+}
+
+(function initRange(){
+  try { const s = JSON.parse(localStorage.getItem(RKEY)); if (s && s.f && s.t){ $("from").value = s.f; $("to").value = s.t; } } catch(e){}
+})();
 
 let set = [], idx = 0, right = 0, wrong = [], checked = false;
 
 function start(list){
   set = list; idx = 0; right = 0; wrong = [];
-  $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  $("setup").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
   render();
 }
 
@@ -251,6 +321,7 @@ function render(){
   $("qscore").textContent = `答對 ${right}`;
   $("barfill").style.width = (idx / set.length * 100) + "%";
   $("base").textContent = v[0];
+  $("baselabel").textContent = `原形 base form　#${set[idx]+1}`;
   $("zh").textContent = v[3];
   for (const k of [1,2]){
     $("f"+k).className = "field";
@@ -316,8 +387,20 @@ $("in1").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(
 $("in2").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); }});
 $("again").addEventListener("click", ()=> start(pickSet()));
 $("redo").addEventListener("click", ()=> start(shuffle(wrong.map(w=>w.i))));
+$("change").addEventListener("click", showSetup);
+$("from").addEventListener("input", updatePreview);
+$("to").addEventListener("input", updatePreview);
+document.querySelectorAll(".presets button").forEach(b => b.addEventListener("click", ()=>{
+  const [f,t] = b.dataset.r.split("-"); $("from").value = f; $("to").value = t; updatePreview();
+}));
+$("startbtn").addEventListener("click", ()=>{
+  const r = readRange(); if (r.err) return;
+  rFrom = r.f; rTo = r.t;
+  try { localStorage.setItem(RKEY, JSON.stringify({f:r.f, t:r.t})); } catch(e){}
+  start(pickSet());
+});
 
-start(pickSet());
+showSetup();
 </script>
 </body>
 </html>
